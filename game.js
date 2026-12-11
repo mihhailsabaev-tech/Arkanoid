@@ -1,4 +1,4 @@
-// Arkanoid – 8. etapp: palli tõusmine juhusliku nurga all
+// Arkanoid – 9. etapp: palli kokkupõrke töötlemine plokkidega
 
 let game = {
     ctx: null,          // canvas'e 2D-kontekst, millele joonistame
@@ -42,6 +42,16 @@ let game = {
     update() {
         this.platform.move();
         this.ball.move();
+        this.collideBlocks();
+    },
+
+    // Kontrollime iga ploki puhul, kas pall põrkab sellega kokku
+    collideBlocks() {
+        for (let block of this.blocks) {
+            if (this.ball.collide(block)) {
+                this.ball.bumpBlock(block);
+            }
+        }
     },
 
     // Laadime kõik pildid; kui kõik on laetud, kutsume välja callback'i
@@ -164,6 +174,24 @@ let ball = {
         if (this.dy) {
             this.y += this.dy;
         }
+    },
+
+    // Kas pall puudutab järgmisel kaadril elementi (ristkülikut)?
+    // Kontrollime palli JÄRGMIST asukohta (x + dx, y + dy), et reageerida enne,
+    // kui pall ploki sisse "vajub".
+    collide(element) {
+        let x = this.x + this.dx;
+        let y = this.y + this.dy;
+
+        return x + this.width > element.x &&
+               x < element.x + element.width &&
+               y + this.height > element.y &&
+               y < element.y + element.height;
+    },
+
+    // Pall põrkab plokilt tagasi – muudame vertikaalse suuna vastupidiseks
+    bumpBlock(block) {
+        this.dy *= -1;
     }
 };
 
