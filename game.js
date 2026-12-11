@@ -1,4 +1,4 @@
-// Arkanoid – 12. etapp: palli põrge ekraani servadelt
+// Arkanoid – 13. etapp: platvorm ei välju ekraani servadest
 
 let game = {
     ctx: null,          // canvas'e 2D-kontekst, millele joonistame
@@ -281,12 +281,26 @@ let platform = {
     // Liigutame platvormi praeguse kiiruse võrra
     move() {
         if (this.dx) {
-            this.x += this.dx;
+            let step = this.getStep();
+            this.x += step;
             // kui pall on platvormi peal, liigub ta koos platvormiga
             if (this.ball) {
-                this.ball.x += this.dx;
+                this.ball.x += step;
             }
         }
+    },
+
+    // Kui palju tohib platvorm sel kaadril liikuda, et mitte välja minna mänguväljalt.
+    // Kui täis samm (dx) viiks üle serva, liigutame ainult serva välja.
+    getStep() {
+        let nextX = this.x + this.dx;
+        if (nextX < 0) {
+            return -this.x;                                   // vasakusse serva
+        }
+        if (nextX + this.width > game.width) {
+            return game.width - this.width - this.x;          // paremasse serva
+        }
+        return this.dx;
     }
 };
 
