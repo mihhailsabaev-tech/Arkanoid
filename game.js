@@ -1,9 +1,13 @@
-// Arkanoid – 1. etapp: mänguvälja ettevalmistamine
+// Arkanoid – 2. etapp: platvormi ja palli kuvamine ekraanil
 
 let game = {
     ctx: null,          // canvas'e 2D-kontekst, millele joonistame
+    platform: null,     // platvormi objekt
+    ball: null,         // palli objekt
     sprites: {          // mängu pildid
-        background: null
+        background: null,
+        ball: null,
+        platform: null
     },
 
     // Leiame canvas'e ja võtame selle joonistuskonteksti
@@ -28,9 +32,16 @@ let game = {
         }
     },
 
-    // Joonistame mänguvälja tausta
+    // Joonistame tausta, palli ja platvormi
     render() {
         this.ctx.drawImage(this.sprites.background, 0, 0);
+        // ball.png sisaldab mitut kaadrit (20x20); joonistame esimese kaadri
+        this.ctx.drawImage(
+            this.sprites.ball,
+            0, 0, this.ball.width, this.ball.height,           // millist osa pildist võtame
+            this.ball.x, this.ball.y, this.ball.width, this.ball.height  // kuhu joonistame
+        );
+        this.ctx.drawImage(this.sprites.platform, this.platform.x, this.platform.y);
     },
 
     // Mängutsükkel: igal kaadril joonistame ekraani uuesti
@@ -43,10 +54,26 @@ let game = {
 
     start() {
         this.init();
+        this.platform = platform;
+        this.ball = ball;
         this.preload(() => {
             this.run();
         });
     }
+};
+
+// Pall: asukoht ja suurus
+let ball = {
+    x: 310,   // platvormi keskel: 280 + 100/2 - 20/2
+    y: 280,   // platvormi peal: 300 - 20
+    width: 20,
+    height: 20
+};
+
+// Platvorm: asukoht
+let platform = {
+    x: 280,
+    y: 300
 };
 
 window.addEventListener("load", () => {
