@@ -1,4 +1,4 @@
-// Arkanoid – 4. etapp: plokkide kuvamine ekraanil
+// Arkanoid – 5. etapp: platvormi liikumise realiseerimine
 
 let game = {
     ctx: null,          // canvas'e 2D-kontekst, millele joonistame
@@ -19,6 +19,26 @@ let game = {
     // Leiame canvas'e ja võtame selle joonistuskonteksti
     init() {
         this.ctx = document.getElementById("mycanvas").getContext("2d");
+        this.setEvents();
+    },
+
+    // Klaviatuuri sündmused: nooleklahvid liigutavad platvormi
+    setEvents() {
+        window.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                this.platform.start(e.key);
+            }
+        });
+        window.addEventListener("keyup", (e) => {
+            if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                this.platform.stop();
+            }
+        });
+    },
+
+    // Mängu loogika: igal kaadril uuendame objektide asukohti
+    update() {
+        this.platform.move();
     },
 
     // Laadime kõik pildid; kui kõik on laetud, kutsume välja callback'i
@@ -93,6 +113,7 @@ let game = {
     // Mängutsükkel: igal kaadril joonistame ekraani uuesti
     run() {
         window.requestAnimationFrame(() => {
+            this.update();
             this.render();
             this.run();
         });
@@ -122,7 +143,30 @@ let platform = {
     x: 0,
     y: 0,
     width: 100,
-    height: 14
+    height: 14,
+    velocity: 6,   // maksimaalne kiirus (px kaadri kohta)
+    dx: 0,         // praegune kiirus: < 0 vasakule, > 0 paremale, 0 seisab
+
+    // Alustame liikumist vajutatud noole suunas
+    start(key) {
+        if (key === "ArrowLeft") {
+            this.dx = -this.velocity;
+        } else if (key === "ArrowRight") {
+            this.dx = this.velocity;
+        }
+    },
+
+    // Klahv lasti lahti – platvorm peatub
+    stop() {
+        this.dx = 0;
+    },
+
+    // Liigutame platvormi praeguse kiiruse võrra
+    move() {
+        if (this.dx) {
+            this.x += this.dx;
+        }
+    }
 };
 
 window.addEventListener("load", () => {
