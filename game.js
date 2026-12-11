@@ -1,4 +1,4 @@
-// Arkanoid – 9. etapp: palli kokkupõrke töötlemine plokkidega
+// Arkanoid – 10. etapp: palli põrge platvormilt
 
 let game = {
     ctx: null,          // canvas'e 2D-kontekst, millele joonistame
@@ -43,6 +43,14 @@ let game = {
         this.platform.move();
         this.ball.move();
         this.collideBlocks();
+        this.collidePlatform();
+    },
+
+    // Kui pall kukub platvormile, põrkab ta üles tagasi
+    collidePlatform() {
+        if (this.ball.dy > 0 && this.ball.collide(this.platform)) {
+            this.ball.bumpPlatform(this.platform);
+        }
     },
 
     // Kontrollime iga ploki puhul, kas pall põrkab sellega kokku
@@ -192,6 +200,15 @@ let ball = {
     // Pall põrkab plokilt tagasi – muudame vertikaalse suuna vastupidiseks
     bumpBlock(block) {
         this.dy *= -1;
+    },
+
+    // Pall põrkab platvormilt. Põrke nurk sõltub sellest, kuhu pall platvormi tabas:
+    // keskele – peaaegu otse üles, servale – teravama nurga all samasse külge.
+    bumpPlatform(platform) {
+        this.dy = -this.velocity;
+        let touchX = this.x + this.width / 2;                       // palli keskpunkt
+        let offset = touchX - (platform.x + platform.width / 2);    // kaugus platvormi keskelt
+        this.dx = this.velocity * offset / (platform.width / 2);    // -3 ... 3
     }
 };
 
