@@ -1,4 +1,4 @@
-// Arkanoid – 7. etapp: palli käivitamine platvormilt
+// Arkanoid – 8. etapp: palli tõusmine juhusliku nurga all
 
 let game = {
     ctx: null,          // canvas'e 2D-kontekst, millele joonistame
@@ -122,6 +122,11 @@ let game = {
         });
     },
 
+    // Juhuslik täisarv vahemikus [min, max]
+    random(min, max) {
+        return Math.floor(Math.random() * (max - min + 1) + min);
+    },
+
     start() {
         this.init();
         this.platform = platform;
@@ -144,9 +149,11 @@ let ball = {
     dx: 0,         // kiirus horisontaalselt
     dy: 0,         // kiirus vertikaalselt (< 0 üles)
 
-    // Pall hakkab üles lendama
+    // Pall hakkab üles lendama juhusliku nurga all
     start() {
         this.dy = -this.velocity;
+        // horisontaalne kiirus on juhuslik: -3 ... 3 → iga kord erinev nurk
+        this.dx = game.random(-this.velocity, this.velocity);
     },
 
     // Liigutame palli praeguse kiiruse võrra
