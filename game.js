@@ -1,7 +1,8 @@
-// Arkanoid – 13. etapp: platvorm ei välju ekraani servadest
+// Arkanoid – 14. etapp: mängija kaotus
 
 let game = {
     ctx: null,          // canvas'e 2D-kontekst, millele joonistame
+    running: true,      // kas mäng käib (false = mäng on läbi)
     platform: null,     // platvormi objekt
     ball: null,         // palli objekt
     blocks: [],         // plokkide massiiv
@@ -139,11 +140,20 @@ let game = {
 
     // Mängutsükkel: igal kaadril joonistame ekraani uuesti
     run() {
-        window.requestAnimationFrame(() => {
-            this.update();
-            this.render();
-            this.run();
-        });
+        if (this.running) {
+            window.requestAnimationFrame(() => {
+                this.update();
+                this.render();
+                this.run();
+            });
+        }
+    },
+
+    // Mängu lõpp: peatame mängutsükli, näitame teadet ja alustame uuesti
+    end(message) {
+        this.running = false;
+        alert(message);
+        window.location.reload();
     },
 
     // Juhuslik täisarv vahemikus [min, max]
@@ -191,7 +201,7 @@ let ball = {
     },
 
     // Pall põrkab mänguvälja vasakult, paremalt ja ülemiselt servalt.
-    // (Alumine serv = mängija kaotus, see tuleb 14. etapis.)
+    // Kui pall kukub alumisest servast välja, on mängija kaotanud.
     collideWorldBounds() {
         let x = this.x + this.dx;          // palli järgmine asukoht
         let y = this.y + this.dy;
@@ -199,10 +209,12 @@ let ball = {
         let ballLeft = x;
         let ballRight = ballLeft + this.width;
         let ballTop = y;
+        let ballBottom = ballTop + this.height;
 
         let worldLeft = 0;
         let worldRight = game.width;
         let worldTop = 0;
+        let worldBottom = game.height;
 
         if (ballLeft < worldLeft) {         // vasak serv
             this.x = 0;
@@ -213,6 +225,8 @@ let ball = {
         } else if (ballTop < worldTop) {     // ülemine serv
             this.y = 0;
             this.dy = Math.abs(this.dy);       // nüüd alla
+        } else if (ballBottom > worldBottom) { // alumine serv – kaotus
+            game.end("Kaotasid! Proovi uuesti.");
         }
     },
 
