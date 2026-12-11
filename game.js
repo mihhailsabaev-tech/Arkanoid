@@ -1,9 +1,11 @@
-// Arkanoid – 2. etapp: platvormi ja palli kuvamine ekraanil
+// Arkanoid – 3. etapp: objektide paigutamine ekraanile
 
 let game = {
     ctx: null,          // canvas'e 2D-kontekst, millele joonistame
     platform: null,     // platvormi objekt
     ball: null,         // palli objekt
+    width: 640,         // mänguvälja laius (sama mis canvas'el)
+    height: 360,        // mänguvälja kõrgus
     sprites: {          // mängu pildid
         background: null,
         ball: null,
@@ -32,14 +34,26 @@ let game = {
         }
     },
 
+    // Paigutame objektid mänguvälja suuruse järgi, mitte "käsitsi" valitud arvudega
+    create() {
+        // platvorm – horisontaalselt keskel, alumisest servast 60 px kõrgemal
+        this.platform.x = (this.width - this.platform.width) / 2;
+        this.platform.y = this.height - 60;
+
+        // pall – platvormi keskel ja selle peal
+        this.ball.x = this.platform.x + (this.platform.width - this.ball.width) / 2;
+        this.ball.y = this.platform.y - this.ball.height;
+    },
+
     // Joonistame tausta, palli ja platvormi
     render() {
+        this.ctx.clearRect(0, 0, this.width, this.height);
         this.ctx.drawImage(this.sprites.background, 0, 0);
         // ball.png sisaldab mitut kaadrit (20x20); joonistame esimese kaadri
         this.ctx.drawImage(
             this.sprites.ball,
-            0, 0, this.ball.width, this.ball.height,           // millist osa pildist võtame
-            this.ball.x, this.ball.y, this.ball.width, this.ball.height  // kuhu joonistame
+            0, 0, this.ball.width, this.ball.height,
+            this.ball.x, this.ball.y, this.ball.width, this.ball.height
         );
         this.ctx.drawImage(this.sprites.platform, this.platform.x, this.platform.y);
     },
@@ -57,23 +71,26 @@ let game = {
         this.platform = platform;
         this.ball = ball;
         this.preload(() => {
+            this.create();
             this.run();
         });
     }
 };
 
-// Pall: asukoht ja suurus
+// Pall: suurus (asukoht arvutatakse create() meetodis)
 let ball = {
-    x: 310,   // platvormi keskel: 280 + 100/2 - 20/2
-    y: 280,   // platvormi peal: 300 - 20
+    x: 0,
+    y: 0,
     width: 20,
     height: 20
 };
 
-// Platvorm: asukoht
+// Platvorm: suurus (asukoht arvutatakse create() meetodis)
 let platform = {
-    x: 280,
-    y: 300
+    x: 0,
+    y: 0,
+    width: 100,
+    height: 14
 };
 
 window.addEventListener("load", () => {
