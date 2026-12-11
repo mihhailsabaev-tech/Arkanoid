@@ -1,4 +1,4 @@
-// Arkanoid – 5. etapp: platvormi liikumise realiseerimine
+// Arkanoid – 6. etapp: palli hoidmine platvormil liikumise ajal
 
 let game = {
     ctx: null,          // canvas'e 2D-kontekst, millele joonistame
@@ -123,6 +123,7 @@ let game = {
         this.init();
         this.platform = platform;
         this.ball = ball;
+        this.platform.ball = this.ball;   // mängu alguses on pall platvormi peal
         this.preload(() => {
             this.create();
             this.run();
@@ -146,6 +147,7 @@ let platform = {
     height: 14,
     velocity: 6,   // maksimaalne kiirus (px kaadri kohta)
     dx: 0,         // praegune kiirus: < 0 vasakule, > 0 paremale, 0 seisab
+    ball: null,    // pall, mis on platvormi peal (null, kui pall lendab)
 
     // Alustame liikumist vajutatud noole suunas
     start(key) {
@@ -165,6 +167,10 @@ let platform = {
     move() {
         if (this.dx) {
             this.x += this.dx;
+            // kui pall on platvormi peal, liigub ta koos platvormiga
+            if (this.ball) {
+                this.ball.x += this.dx;
+            }
         }
     }
 };
