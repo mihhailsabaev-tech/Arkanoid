@@ -1,4 +1,4 @@
-// Arkanoid – 15. etapp: mängija võit
+// Arkanoid – 16. etapp: heli lisamine
 
 let game = {
     ctx: null,          // canvas'e 2D-kontekst, millele joonistame
@@ -11,6 +11,9 @@ let game = {
     cols: 8,            // plokkide veergude arv
     width: 640,         // mänguvälja laius (sama mis canvas'el)
     height: 360,        // mänguvälja kõrgus
+    sounds: {           // mängu helid
+        bump: null
+    },
     sprites: {          // mängu pildid
         background: null,
         ball: null,
@@ -61,6 +64,7 @@ let game = {
     collidePlatform() {
         if (this.ball.dy > 0 && this.ball.collide(this.platform)) {
             this.ball.bumpPlatform(this.platform);
+            this.playSound("bump");
         }
     },
 
@@ -70,8 +74,25 @@ let game = {
             // hävitatud plokke enam ei kontrollita
             if (block.active && this.ball.collide(block)) {
                 this.ball.bumpBlock(block);
+                this.playSound("bump");
                 this.addScore();
             }
+        }
+    },
+
+    // Laadime helid (mängu algust nende laadimise taha ei oota)
+    preloadSounds() {
+        for (let key in this.sounds) {
+            this.sounds[key] = new Audio("sounds/" + key + ".mp3");
+        }
+    },
+
+    // Mängime heli algusest (ka siis, kui eelmine kord pole veel lõppenud)
+    playSound(key) {
+        let sound = this.sounds[key];
+        if (sound) {
+            sound.currentTime = 0;
+            sound.play().catch(() => {});   // brauser võib heli enne esimest klahvivajutust keelata
         }
     },
 
@@ -176,6 +197,7 @@ let game = {
         this.platform = platform;
         this.ball = ball;
         this.platform.ball = this.ball;   // mängu alguses on pall platvormi peal
+        this.preloadSounds();
         this.preload(() => {
             this.create();
             this.run();
