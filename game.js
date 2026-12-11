@@ -1,4 +1,4 @@
-// Arkanoid – 14. etapp: mängija kaotus
+// Arkanoid – 15. etapp: mängija võit
 
 let game = {
     ctx: null,          // canvas'e 2D-kontekst, millele joonistame
@@ -6,6 +6,7 @@ let game = {
     platform: null,     // platvormi objekt
     ball: null,         // palli objekt
     blocks: [],         // plokkide massiiv
+    score: 0,           // hävitatud plokkide arv
     rows: 4,            // plokkide ridade arv
     cols: 8,            // plokkide veergude arv
     width: 640,         // mänguvälja laius (sama mis canvas'el)
@@ -48,6 +49,14 @@ let game = {
         this.collidePlatform();
     },
 
+    // Loeme hävitatud plokke; kui kõik on hävitatud – mängija võitis
+    addScore() {
+        ++this.score;
+        if (this.score >= this.blocks.length) {
+            this.end("Võitsid! Kõik plokid on hävitatud.");
+        }
+    },
+
     // Kui pall kukub platvormile, põrkab ta üles tagasi
     collidePlatform() {
         if (this.ball.dy > 0 && this.ball.collide(this.platform)) {
@@ -61,6 +70,7 @@ let game = {
             // hävitatud plokke enam ei kontrollita
             if (block.active && this.ball.collide(block)) {
                 this.ball.bumpBlock(block);
+                this.addScore();
             }
         }
     },
