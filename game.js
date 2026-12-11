@@ -1,4 +1,4 @@
-// Arkanoid – 10. etapp: palli põrge platvormilt
+// Arkanoid – 11. etapp: plokkide hävitamine kokkupõrke korral
 
 let game = {
     ctx: null,          // canvas'e 2D-kontekst, millele joonistame
@@ -56,7 +56,8 @@ let game = {
     // Kontrollime iga ploki puhul, kas pall põrkab sellega kokku
     collideBlocks() {
         for (let block of this.blocks) {
-            if (this.ball.collide(block)) {
+            // hävitatud plokke enam ei kontrollita
+            if (block.active && this.ball.collide(block)) {
                 this.ball.bumpBlock(block);
             }
         }
@@ -101,6 +102,7 @@ let game = {
         for (let row = 0; row < this.rows; row++) {
             for (let col = 0; col < this.cols; col++) {
                 this.blocks.push({
+                    active: true,                   // false = plokk on hävitatud
                     x: offsetX + col * (blockWidth + gap),
                     y: offsetY + row * (blockHeight + gap),
                     width: blockWidth,
@@ -127,7 +129,10 @@ let game = {
     // Joonistame kõik plokid
     renderBlocks() {
         for (let block of this.blocks) {
-            this.ctx.drawImage(this.sprites.block, block.x, block.y);
+            // joonistame ainult aktiivseid (hävitamata) plokke
+            if (block.active) {
+                this.ctx.drawImage(this.sprites.block, block.x, block.y);
+            }
         }
     },
 
@@ -198,8 +203,10 @@ let ball = {
     },
 
     // Pall põrkab plokilt tagasi – muudame vertikaalse suuna vastupidiseks
+    // ja hävitame ploki
     bumpBlock(block) {
         this.dy *= -1;
+        block.active = false;
     },
 
     // Pall põrkab platvormilt. Põrke nurk sõltub sellest, kuhu pall platvormi tabas:
