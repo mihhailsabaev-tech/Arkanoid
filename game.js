@@ -1,4 +1,4 @@
-// Arkanoid – 11. etapp: plokkide hävitamine kokkupõrke korral
+// Arkanoid – 12. etapp: palli põrge ekraani servadelt
 
 let game = {
     ctx: null,          // canvas'e 2D-kontekst, millele joonistame
@@ -42,6 +42,7 @@ let game = {
     update() {
         this.platform.move();
         this.ball.move();
+        this.ball.collideWorldBounds();
         this.collideBlocks();
         this.collidePlatform();
     },
@@ -186,6 +187,32 @@ let ball = {
         }
         if (this.dy) {
             this.y += this.dy;
+        }
+    },
+
+    // Pall põrkab mänguvälja vasakult, paremalt ja ülemiselt servalt.
+    // (Alumine serv = mängija kaotus, see tuleb 14. etapis.)
+    collideWorldBounds() {
+        let x = this.x + this.dx;          // palli järgmine asukoht
+        let y = this.y + this.dy;
+
+        let ballLeft = x;
+        let ballRight = ballLeft + this.width;
+        let ballTop = y;
+
+        let worldLeft = 0;
+        let worldRight = game.width;
+        let worldTop = 0;
+
+        if (ballLeft < worldLeft) {         // vasak serv
+            this.x = 0;
+            this.dx = Math.abs(this.dx);       // nüüd paremale, nurk säilib
+        } else if (ballRight > worldRight) { // parem serv
+            this.x = worldRight - this.width;
+            this.dx = -Math.abs(this.dx);      // nüüd vasakule
+        } else if (ballTop < worldTop) {     // ülemine serv
+            this.y = 0;
+            this.dy = Math.abs(this.dy);       // nüüd alla
         }
     },
 
