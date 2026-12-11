@@ -1,4 +1,4 @@
-// Arkanoid – 6. etapp: palli hoidmine platvormil liikumise ajal
+// Arkanoid – 7. etapp: palli käivitamine platvormilt
 
 let game = {
     ctx: null,          // canvas'e 2D-kontekst, millele joonistame
@@ -25,7 +25,9 @@ let game = {
     // Klaviatuuri sündmused: nooleklahvid liigutavad platvormi
     setEvents() {
         window.addEventListener("keydown", (e) => {
-            if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+            if (e.key === " ") {
+                this.platform.fire();          // tühik – lase pall lendu
+            } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
                 this.platform.start(e.key);
             }
         });
@@ -39,6 +41,7 @@ let game = {
     // Mängu loogika: igal kaadril uuendame objektide asukohti
     update() {
         this.platform.move();
+        this.ball.move();
     },
 
     // Laadime kõik pildid; kui kõik on laetud, kutsume välja callback'i
@@ -136,7 +139,25 @@ let ball = {
     x: 0,
     y: 0,
     width: 20,
-    height: 20
+    height: 20,
+    velocity: 3,   // palli kiirus (px kaadri kohta)
+    dx: 0,         // kiirus horisontaalselt
+    dy: 0,         // kiirus vertikaalselt (< 0 üles)
+
+    // Pall hakkab üles lendama
+    start() {
+        this.dy = -this.velocity;
+    },
+
+    // Liigutame palli praeguse kiiruse võrra
+    move() {
+        if (this.dx) {
+            this.x += this.dx;
+        }
+        if (this.dy) {
+            this.y += this.dy;
+        }
+    }
 };
 
 // Platvorm: suurus (asukoht arvutatakse create() meetodis)
@@ -155,6 +176,14 @@ let platform = {
             this.dx = -this.velocity;
         } else if (key === "ArrowRight") {
             this.dx = this.velocity;
+        }
+    },
+
+    // Lase pall platvormilt lendu (ainult siis, kui pall on platvormi peal)
+    fire() {
+        if (this.ball) {
+            this.ball.start();
+            this.ball = null;   // pall ei ole enam platvormi peal
         }
     },
 
