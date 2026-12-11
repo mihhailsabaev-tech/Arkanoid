@@ -1,4 +1,4 @@
-// Arkanoid – 16. etapp: heli lisamine
+// Arkanoid – 17. etapp: teksti kuvamine ja täiendused
 
 let game = {
     ctx: null,          // canvas'e 2D-kontekst, millele joonistame
@@ -157,6 +157,21 @@ let game = {
         );
         this.ctx.drawImage(this.sprites.platform, this.platform.x, this.platform.y);
         this.renderBlocks();
+        this.renderText();
+    },
+
+    // Kuvame ekraanil skoori ja juhise
+    renderText() {
+        this.ctx.font = "16px Arial";
+        this.ctx.fillStyle = "#FFFFFF";
+        this.ctx.textAlign = "left";
+        this.ctx.fillText("Skoor: " + this.score + " / " + this.blocks.length, 15, 22);
+
+        // juhis, kuni pall on veel platvormi peal
+        if (this.platform.ball) {
+            this.ctx.textAlign = "center";
+            this.ctx.fillText("← → liigu  |  tühik – lase pall lendu", this.width / 2, this.height - 15);
+        }
     },
 
     // Joonistame kõik plokid
@@ -211,7 +226,7 @@ let ball = {
     y: 0,
     width: 20,
     height: 20,
-    velocity: 3,   // palli kiirus (px kaadri kohta)
+    velocity: 4,   // palli kiirus (px kaadri kohta) – täiendus: kiirem kui alguses (3)
     dx: 0,         // kiirus horisontaalselt
     dy: 0,         // kiirus vertikaalselt (< 0 üles)
 
@@ -350,6 +365,12 @@ let platform = {
     }
 };
 
-window.addEventListener("load", () => {
-    game.start();
-});
+// Brauseris käivitame mängu; Node.js-is (testides) ainult ekspordime objektid
+if (typeof window !== "undefined") {
+    window.addEventListener("load", () => {
+        game.start();
+    });
+}
+if (typeof module !== "undefined") {
+    module.exports = { game, ball, platform };
+}
