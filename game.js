@@ -1,15 +1,19 @@
-// Arkanoid – 3. etapp: objektide paigutamine ekraanile
+// Arkanoid – 4. etapp: plokkide kuvamine ekraanil
 
 let game = {
     ctx: null,          // canvas'e 2D-kontekst, millele joonistame
     platform: null,     // platvormi objekt
     ball: null,         // palli objekt
+    blocks: [],         // plokkide massiiv
+    rows: 4,            // plokkide ridade arv
+    cols: 8,            // plokkide veergude arv
     width: 640,         // mänguvälja laius (sama mis canvas'el)
     height: 360,        // mänguvälja kõrgus
     sprites: {          // mängu pildid
         background: null,
         ball: null,
-        platform: null
+        platform: null,
+        block: null
     },
 
     // Leiame canvas'e ja võtame selle joonistuskonteksti
@@ -34,7 +38,7 @@ let game = {
         }
     },
 
-    // Paigutame objektid mänguvälja suuruse järgi, mitte "käsitsi" valitud arvudega
+    // Paigutame objektid mänguvälja suuruse järgi
     create() {
         // platvorm – horisontaalselt keskel, alumisest servast 60 px kõrgemal
         this.platform.x = (this.width - this.platform.width) / 2;
@@ -43,9 +47,29 @@ let game = {
         // pall – platvormi keskel ja selle peal
         this.ball.x = this.platform.x + (this.platform.width - this.ball.width) / 2;
         this.ball.y = this.platform.y - this.ball.height;
+
+        // plokid – võrgustik rows x cols, kogu võrgustik on horisontaalselt keskel
+        const blockWidth = 60;
+        const blockHeight = 20;
+        const gap = 4;                                     // vahe plokkide vahel
+        const gridWidth = this.cols * (blockWidth + gap) - gap;
+        const offsetX = (this.width - gridWidth) / 2;      // vasak serv
+        const offsetY = 35;                                // ülemine serv
+
+        this.blocks = [];
+        for (let row = 0; row < this.rows; row++) {
+            for (let col = 0; col < this.cols; col++) {
+                this.blocks.push({
+                    x: offsetX + col * (blockWidth + gap),
+                    y: offsetY + row * (blockHeight + gap),
+                    width: blockWidth,
+                    height: blockHeight
+                });
+            }
+        }
     },
 
-    // Joonistame tausta, palli ja platvormi
+    // Joonistame tausta, palli, platvormi ja plokid
     render() {
         this.ctx.clearRect(0, 0, this.width, this.height);
         this.ctx.drawImage(this.sprites.background, 0, 0);
@@ -56,6 +80,14 @@ let game = {
             this.ball.x, this.ball.y, this.ball.width, this.ball.height
         );
         this.ctx.drawImage(this.sprites.platform, this.platform.x, this.platform.y);
+        this.renderBlocks();
+    },
+
+    // Joonistame kõik plokid
+    renderBlocks() {
+        for (let block of this.blocks) {
+            this.ctx.drawImage(this.sprites.block, block.x, block.y);
+        }
     },
 
     // Mängutsükkel: igal kaadril joonistame ekraani uuesti
